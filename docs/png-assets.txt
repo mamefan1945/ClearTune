@@ -1,6 +1,5 @@
-PNG drawable assets are not committed through the text-only push that
-seeded this repository. Add these files (from the original Cleartune
-1.5.1 APK resources) at exactly these paths for the build to succeed:
+PNG drawable assets (from the original Cleartune 1.5.1 APK resources),
+committed at these paths:
 
 app/src/main/res/drawable-hdpi-v4/icon.png
 app/src/main/res/drawable-hdpi-v4/needle.png

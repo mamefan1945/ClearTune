@@ -40,8 +40,8 @@ will not carry over.
 
 ## Assets
 
-The PNG drawables are added separately from the initial text-only push;
-see `docs/png-assets.txt` for the exact paths the build expects.
+The 35 PNG drawables (from the original 1.5.1 APK resources) are committed
+under `app/src/main/res/drawable*/`; `docs/png-assets.txt` lists them.
 
 ## Rebuild
 
