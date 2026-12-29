@@ -5,6 +5,7 @@ import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.RemoteViews;
 
 @RemoteViews.RemoteView
@@ -62,7 +63,23 @@ public class ScalingLayout extends ViewGroup {
         for (int i = 0; i < nchildren; i++) {
             View child = getChildAt(i);
             LayoutParams lp = (LayoutParams) child.getLayoutParams();
-            child.layout((int) (lp.x * factor), (int) (lp.y * factor), (int) ((lp.x + child.getMeasuredWidth()) * factor), (int) ((lp.y + child.getMeasuredHeight()) * factor));
+            int childWidth = child.getMeasuredWidth();
+            int childHeight = child.getMeasuredHeight();
+            if (child instanceof TextView) {
+                // TextViews wrap/ellipsize their text at measure time using
+                // the unscaled virtual width, then get stretched here, which
+                // clips the text on high-density screens. Re-measure at the
+                // stretched size so the text layout uses the real width.
+                int stretchedWidth = (int) (childWidth * factor);
+                int stretchedHeight = (int) (childHeight * factor);
+                child.measure(View.MeasureSpec.makeMeasureSpec(stretchedWidth, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(stretchedHeight, View.MeasureSpec.EXACTLY));
+                child.layout((int) (lp.x * factor), (int) (lp.y * factor),
+                        (int) (lp.x * factor) + stretchedWidth,
+                        (int) (lp.y * factor) + stretchedHeight);
+            } else {
+                child.layout((int) (lp.x * factor), (int) (lp.y * factor), (int) ((lp.x + childWidth) * factor), (int) ((lp.y + childHeight) * factor));
+            }
         }
     }
 

@@ -1,4 +1,4 @@
-# Cleartune modernized (1.5.3-modern)
+# Cleartune modernized (1.5.4-modern)
 
 Rebuild of Cleartune 1.5.1 (com.bitcount.cleartune, versionCode 16) so it
 installs and runs on current Android (built/targeted at API 37, Android 17;
