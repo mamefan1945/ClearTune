@@ -20,16 +20,16 @@ public class ScalingLayout extends ViewGroup {
     public ScalingLayout(Context context, AttributeSet attrs) {
         super(context, attrs);
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.ScalingLayout, 0, 0);
-        this._virtualWidth = a.getInt(2, 100);
-        this._virtualHeight = a.getInt(3, 100);
+        this._virtualWidth = a.getInt(R.styleable.ScalingLayout_virtualWidth, 100);
+        this._virtualHeight = a.getInt(R.styleable.ScalingLayout_virtualHeight, 100);
         a.recycle();
     }
 
     public ScalingLayout(Context context, AttributeSet attrs, int defStyle) {
         super(context, attrs, defStyle);
         TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.ScalingLayout, defStyle, 0);
-        this._virtualWidth = a.getInt(2, 100);
-        this._virtualHeight = a.getInt(3, 100);
+        this._virtualWidth = a.getInt(R.styleable.ScalingLayout_virtualWidth, 100);
+        this._virtualHeight = a.getInt(R.styleable.ScalingLayout_virtualHeight, 100);
         a.recycle();
     }
 
@@ -94,8 +94,8 @@ public class ScalingLayout extends ViewGroup {
         public LayoutParams(Context c, AttributeSet attrs) {
             super(c, attrs);
             TypedArray a = c.obtainStyledAttributes(attrs, R.styleable.ScalingLayout);
-            this.x = a.getInteger(0, 0);
-            this.y = a.getInteger(1, 0);
+            this.x = a.getInteger(R.styleable.ScalingLayout_layout_x, 0);
+            this.y = a.getInteger(R.styleable.ScalingLayout_layout_y, 0);
             a.recycle();
         }
 
