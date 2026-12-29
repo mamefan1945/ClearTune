@@ -228,8 +228,10 @@
         android:layout_height="262dp"
         android:contentDescription="Note wheel" />
 
-    <!-- Engraved model legend filling the panel space -->
+    <!-- Engraved model legend filling the panel space; model number
+         (CT-xyz) is set at runtime from versionName x.y.z -->
     <TextView
+        android:id="@+id/modelLegend"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -240,7 +242,7 @@
         android:shadowDx="0"
         android:shadowDy="1"
         android:shadowRadius="1"
-        android:text="PRECISION CHROMATIC TUNER · CT-17"
+        android:text="PRECISION CHROMATIC TUNER · CT-172"
         android:textColor="#FF8A8272"
         android:textSize="11sp" />
 

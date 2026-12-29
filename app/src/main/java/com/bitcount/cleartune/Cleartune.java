@@ -140,6 +140,7 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
         this.hudFreq = (TextView) findViewById(R.id.hud_freq);
         this.hudCents = (TextView) findViewById(R.id.hud_cents);
         this.modeHint = (TextView) findViewById(R.id.modeHint);
+        setModelLegend();
         this.infoButton.setOnClickListener(this);
         this.tunerButton.setOnCheckedChangeListener(this);
         this.pitchButton.setOnCheckedChangeListener(this);
@@ -152,6 +153,34 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
         this.noteWheel.setDelegate(this);
         initializeSettings();
         this.tunerButton.setChecked(true);
+    }
+
+    /**
+     * Engraved model legend tracks the app version, all three digits:
+     * versionName "1.7.2-modern" -> "CT-172". Derived at runtime so
+     * future version bumps update the legend automatically. On any
+     * failure the layout placeholder text is left as-is.
+     */
+    private void setModelLegend() {
+        TextView legend = (TextView) findViewById(R.id.modelLegend);
+        if (legend == null) {
+            return;
+        }
+        try {
+            String versionName = getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+            if (versionName == null) {
+                return;
+            }
+            // Numeric part only: "1.7.2-modern" -> "1.7.2" -> "172".
+            String numeric = versionName.split("-")[0];
+            String digits = numeric.replaceAll("[^0-9]", "");
+            if (!digits.isEmpty()) {
+                legend.setText("PRECISION CHROMATIC TUNER \u00b7 CT-" + digits);
+            }
+        } catch (PackageManager.NameNotFoundException e) {
+            Log.w(TAG, "Could not read versionName for model legend", e);
+        }
     }
 
     private void initializeSettings() {

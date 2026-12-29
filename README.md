@@ -1,4 +1,4 @@
-# Cleartune modernized (1.7.1-modern)
+# Cleartune modernized (1.7.2-modern)
 
 Rebuild of Cleartune 1.5.1 (com.bitcount.cleartune, versionCode 16) so it
 installs and runs on current Android (built/targeted at API 37, Android 17;
@@ -35,6 +35,9 @@ minSdk 26).
   beneath them, and the note at top dead center is emphasized with an
   illuminated window and glowing label that ramps smoothly as notes
   pass the index line.
+- 1.7.2: the engraved model legend tracks the version — CT-xyz for
+  version x.y.z (this build reads CT-172), derived from versionName at
+  runtime so future bumps update it automatically.
 - Replaced the native library with pure Java:
   - `PitchDetector.java` — FFT-autocorrelation (NSDF / McLeod-style)
     pitch detection, 25–4000 Hz, tested on synthetic harmonic tones
