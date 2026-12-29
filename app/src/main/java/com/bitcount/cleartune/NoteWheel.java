@@ -8,7 +8,6 @@ import android.graphics.Paint;
 import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.SweepGradient;
 import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.util.Log;
@@ -23,6 +22,8 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
     private NoteViewDelegate delegate;
     private Bitmap disc;
     private boolean discDirty = true;
+    private Bitmap lightOverlay;
+    private boolean overlayDirty = true;
     private boolean inhibitDelegateNotification;
     private boolean isPosted;
     private long lastMoveTime;
@@ -268,6 +269,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         this.cx = width / 2;
         this.cy = this.radius + (int) (height * 0.04f);
         this.discDirty = true;
+        this.overlayDirty = true;
         invalidate();
     }
 
@@ -305,6 +307,21 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         canvas.rotate(angle, this.cx, this.cy);
         canvas.drawBitmap(this.disc, this.cx - this.radius, this.cy - this.radius, null);
         canvas.restore();
+
+        // Stationary lighting: sheen/glass highlights live in screen
+        // space, so the disc spins beneath a fixed light source instead
+        // of carrying its highlights around with it.
+        if (this.overlayDirty || this.lightOverlay == null) {
+            if (this.lightOverlay != null) {
+                this.lightOverlay.recycle();
+            }
+            this.lightOverlay = renderLightOverlay(w, h);
+            this.overlayDirty = false;
+        }
+        canvas.drawBitmap(this.lightOverlay, 0, 0, null);
+
+        // Top-dead-center emphasis for the note(s) passing the index.
+        drawTopNoteEmphasis(canvas, angle, density);
 
         // Fixed index line at top center, printed on the cutout glass edge:
         // red enamel line with a cream keyline, pointing into the note band.
@@ -346,7 +363,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
 
     /**
      * Renders the full machined-brass disc once per size/note-name change:
-     * knurled rim, sweep-gradient sheen, concentric turning marks, engraved
+     * knurled rim, concentric turning marks, engraved
      * note letters around the outer edge, tick ring, face screws and hub.
      * Rotation then just draws this bitmap, so per-frame cost is one
      * hardware-accelerated bitmap draw.
@@ -358,17 +375,15 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         Paint p = this.paint;
         float density = getResources().getDisplayMetrics().density;
 
-        // Disc body: brass with a machined sweep sheen.
+        // Disc body: neutral brass. All directional sheen/highlights are
+        // drawn later in screen space (renderLightOverlay); anything
+        // baked into this bitmap would rotate with the disc, which looks
+        // wrong for a fixed light source. Only rotationally symmetric
+        // material shading belongs here.
         p.setStyle(Paint.Style.FILL);
-        p.setShader(new SweepGradient(r, r,
-                new int[]{0xFF8A6414, 0xFFE3BC5E, 0xFF9A7018, 0xFFF0D488,
-                        0xFF7A5510, 0xFFD9AE4A, 0xFF8A6414},
-                new float[]{0f, 0.16f, 0.34f, 0.52f, 0.70f, 0.87f, 1f}));
-        c.drawCircle(r, r, r, p);
-        // Radial shading: bright heart, darkening toward the rim.
         p.setShader(new RadialGradient(r, r, r,
-                new int[]{0x33FFF6D8, 0x00000000, 0x59000000},
-                new float[]{0f, 0.62f, 1f}, Shader.TileMode.CLAMP));
+                new int[]{0xFFC79A3B, 0xFFB8892E, 0xFF9A7018, 0xFF7A5510},
+                new float[]{0f, 0.55f, 0.85f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(r, r, r, p);
         p.setShader(null);
 
@@ -458,7 +473,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
 
         // Center hub with a slotted cap (mostly below the cutout).
         p.setStyle(Paint.Style.FILL);
-        p.setShader(new RadialGradient(r - r * 0.05f, r - r * 0.05f, r * 0.24f,
+        p.setShader(new RadialGradient(r, r, r * 0.24f,
                 new int[]{0xFFE8EDEF, 0xFF9AA2AB, 0xFF565E66},
                 new float[]{0f, 0.6f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(r, r, r * 0.17f, p);
@@ -472,6 +487,145 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         p.setColor(0xFF33383F);
         c.drawLine(r - r * 0.11f, r, r + r * 0.11f, r, p);
         return bmp;
+    }
+
+
+    /**
+     * Renders the fixed lighting overlay in screen space: warm sheen
+     * bands and a glass highlight clipped to the visible disc arc.
+     * Cached per size; drawn unchanged every frame while the disc
+     * rotates beneath it.
+     */
+    private Bitmap renderLightOverlay(int w, int h) {
+        Bitmap bmp = Bitmap.createBitmap(Math.max(1, w), Math.max(1, h),
+                Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bmp);
+        Paint p = this.paint;
+        float density = getResources().getDisplayMetrics().density;
+        float r = this.radius;
+
+        c.save();
+        // Clip to the disc circle and the rounded cutout.
+        android.graphics.Path clip = new android.graphics.Path();
+        clip.addCircle(this.cx, this.cy, r, android.graphics.Path.Direction.CW);
+        c.clipPath(clip);
+        android.graphics.Path cutout = new android.graphics.Path();
+        cutout.addRoundRect(new RectF(0, 0, w, h), 18f * density,
+                18f * density, android.graphics.Path.Direction.CW);
+        c.clipPath(cutout);
+
+        p.setStyle(Paint.Style.FILL);
+        // Broad warm sheen falling from upper left, like bench light.
+        p.setShader(new LinearGradient(0, 0, w * 0.85f, h,
+                new int[]{0x4DFFF0C4, 0x1AFFE9B0, 0x00000000, 0x33000000},
+                new float[]{0f, 0.35f, 0.62f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, w, h, p);
+
+        // Two soft diagonal highlight bands across the arc (the bright
+        // patches that used to be baked into the disc bitmap).
+        c.save();
+        c.rotate(-24f, this.cx, this.cy - r * 0.72f);
+        float bandY = this.cy - r * 0.98f;
+        p.setShader(new LinearGradient(0, bandY, 0, bandY + r * 0.42f,
+                new int[]{0x00FFF6D8, 0x59FFF6D8, 0x00FFF6D8},
+                new float[]{0f, 0.45f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(-w * 0.25f, bandY, w * 1.25f, bandY + r * 0.42f, p);
+        float band2Y = this.cy - r * 0.58f;
+        p.setShader(new LinearGradient(0, band2Y, 0, band2Y + r * 0.22f,
+                new int[]{0x00FFF6D8, 0x2EFFF6D8, 0x00FFF6D8},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP));
+        c.drawRect(-w * 0.25f, band2Y, w * 1.25f, band2Y + r * 0.22f, p);
+        c.restore();
+
+        // Bright rim light along the top edge of the disc.
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(Math.max(2f, density * 2.2f));
+        p.setShader(new LinearGradient(0, 0, w, 0,
+                new int[]{0x00FFF2CC, 0xB3FFF2CC, 0x00FFF2CC},
+                new float[]{0.08f, 0.5f, 0.92f}, Shader.TileMode.CLAMP));
+        c.drawCircle(this.cx, this.cy, r - density * 1.6f, p);
+        p.setShader(null);
+        c.restore();
+        return bmp;
+    }
+
+    /**
+     * Emphasizes the note at (or passing) top dead center under the
+     * index line: an illuminated window behind the label plus the label
+     * redrawn in bright cream/amber with a soft glow, scaled up slightly.
+     * Intensity ramps smoothly with angular proximity (full at exact
+     * TDC, zero half a semitone away), so during a spin the emphasis
+     * hands off between neighbouring notes without popping.
+     */
+    private void drawTopNoteEmphasis(Canvas canvas, float angle, float density) {
+        Paint p = this.paint;
+        float r = this.radius;
+        float baseTextSize = (r * 2) / 11f;
+        float labelDist = r * 0.845f;
+        for (int i = 0; i < 12 && i < this.note_names.length; i++) {
+            float delta = normalizeAngle(i * 30f + angle);
+            float proximity = 1f - Math.abs(delta) / 15f;
+            if (proximity <= 0f) {
+                continue;
+            }
+            // Smoothstep ramp for a gentle hand-off.
+            float t = proximity * proximity * (3f - 2f * proximity);
+            double a = Math.toRadians(delta);
+            float lx = this.cx + (float) Math.sin(a) * labelDist;
+            float ly = this.cy - (float) Math.cos(a) * labelDist;
+            float textSize = baseTextSize * (1f + 0.14f * t);
+
+            canvas.save();
+            canvas.translate(lx, ly);
+            canvas.rotate(delta);
+
+            p.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD));
+            p.setTextAlign(Paint.Align.CENTER);
+            p.setTextSize(textSize);
+            float textW = p.measureText(this.note_names[i]);
+            float winW = textW + textSize * 0.85f;
+            float winH = textSize * 1.28f;
+            RectF win = new RectF(-winW / 2f, -winH / 2f, winW / 2f, winH / 2f);
+
+            // Illuminated window behind the label.
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new RadialGradient(0, 0, winW * 0.62f,
+                    new int[]{withAlpha(0xFF6E4206, (int) (175 * t)),
+                            withAlpha(0xFFB87718, (int) (105 * t)),
+                            0x00FFB84D},
+                    new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
+            canvas.drawRoundRect(win, winH * 0.32f, winH * 0.32f, p);
+            p.setShader(null);
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Math.max(1.2f, density * 1.2f));
+            p.setColor(withAlpha(0xFFFFEFC4, (int) (190 * t)));
+            canvas.drawRoundRect(win, winH * 0.32f, winH * 0.32f, p);
+
+            // Label redrawn bright over its engraved original (same
+            // position/metrics, so it registers exactly), with glow.
+            float baseline = textSize * 0.36f;
+            p.setStyle(Paint.Style.FILL);
+            p.setShadowLayer(textSize * 0.22f * t, 0, 0,
+                    withAlpha(0xFFFFC766, (int) (255 * t)));
+            p.setColor(withAlpha(0xFFFFF3D6, (int) (255 * Math.min(1f, t * 1.15f))));
+            canvas.drawText(this.note_names[i], 0, baseline, p);
+            p.clearShadowLayer();
+            // Warm core so it reads as lit brass, not flat white.
+            p.setColor(withAlpha(0xFFFFDF9E, (int) (200 * t)));
+            canvas.drawText(this.note_names[i], 0, baseline, p);
+
+            canvas.restore();
+        }
+        p.setShader(null);
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        if (alpha < 0) {
+            alpha = 0;
+        } else if (alpha > 255) {
+            alpha = 255;
+        }
+        return (alpha << 24) | (color & 0x00FFFFFF);
     }
 
     private void drawGroove(Canvas c, float center, float radius, float density) {
@@ -490,7 +644,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         p.setStyle(Paint.Style.FILL);
         p.setColor(0x4D000000);
         c.drawCircle(cx, cy + density, r, p);
-        p.setShader(new RadialGradient(cx - r * 0.35f, cy - r * 0.35f, r * 1.5f,
+        p.setShader(new RadialGradient(cx, cy, r * 1.5f,
                 new int[]{0xFFD7DCE2, 0xFF8A929C, 0xFF4A5058},
                 new float[]{0f, 0.55f, 1f}, Shader.TileMode.CLAMP));
         c.drawCircle(cx, cy, r, p);

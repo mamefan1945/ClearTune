@@ -1,4 +1,4 @@
-# Cleartune modernized (1.7.0-modern)
+# Cleartune modernized (1.7.1-modern)
 
 Rebuild of Cleartune 1.5.1 (com.bitcount.cleartune, versionCode 16) so it
 installs and runs on current Android (built/targeted at API 37, Android 17;
@@ -30,6 +30,11 @@ minSdk 26).
   All rendering is procedural (Canvas + gradient/vector drawables, static
   faces cached in bitmaps); no new image assets. Pitch detection and
   tone synthesis are unchanged.
+- 1.7.1 fixes disc lighting from device feedback: sheen/highlights are
+  drawn in screen space so they stay put while the brass disc rotates
+  beneath them, and the note at top dead center is emphasized with an
+  illuminated window and glowing label that ramps smoothly as notes
+  pass the index line.
 - Replaced the native library with pure Java:
   - `PitchDetector.java` — FFT-autocorrelation (NSDF / McLeod-style)
     pitch detection, 25–4000 Hz, tested on synthetic harmonic tones
@@ -50,18 +55,8 @@ available), so Android will not install it over an existing Cleartune
 install. Uninstall the old app first; its settings/custom temperaments
 will not carry over.
 
-## Assets
-
-The 35 PNG drawables (from the original 1.5.1 APK resources) are committed
-under `app/src/main/res/drawable*/`; `docs/png-assets.txt` lists them.
-
 ## Rebuild
 
-`./build.sh` — aapt2 + javac + d8, no Gradle. Needs a JDK and an Android
-SDK with build-tools and platform API 37 (`JAVA_HOME` / `ANDROID_HOME`, or
-`tools/jdk` + `tools/android-sdk`). It generates a local signing keystore
-(`cleartune.keystore`, not committed); keep yours if you want future
-rebuilds to install as updates to the same build.
-
-`test/TestPitch.java` exercises the pitch detector on a desktop JVM:
-compile it together with `PitchDetector.java` and run `TestPitch`.
+`./build.sh` (uses the JDK/Android SDK under `tools/`, aapt2 + javac + d8,
+no Gradle). Signing key: `cleartune.keystore` (password in build.sh) —
+keep it if you want future rebuilds to install as updates to this one.

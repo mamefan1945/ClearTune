@@ -37,8 +37,8 @@ echo "== aapt2 link =="
     --java "$OUT/gen" \
     --min-sdk-version 26 \
     --target-sdk-version 37 \
-    --version-code 21 \
-    --version-name 1.7.0-modern \
+    --version-code 22 \
+    --version-name 1.7.1-modern \
     "$OUT/compiled-res/res.zip"
 
 echo "== javac =="
@@ -67,11 +67,11 @@ if [ ! -f cleartune.keystore ]; then
 fi
 "$BT/apksigner" sign \
     --ks cleartune.keystore --ks-pass pass:cleartune --key-pass pass:cleartune \
-    --out "$OUT/Cleartune-1.7.0-modern.apk" \
+    --out "$OUT/Cleartune-1.7.1-modern.apk" \
     "$OUT/cleartune-aligned.apk"
 
 echo "== verify =="
-"$BT/apksigner" verify --verbose "$OUT/Cleartune-1.7.0-modern.apk"
-"$BT/zipalign" -c -v 4 "$OUT/Cleartune-1.7.0-modern.apk" | tail -1
-"$BT/aapt2" dump badging "$OUT/Cleartune-1.7.0-modern.apk" | head -8
-ls -lh "$OUT/Cleartune-1.7.0-modern.apk"
+"$BT/apksigner" verify --verbose "$OUT/Cleartune-1.7.1-modern.apk"
+"$BT/zipalign" -c -v 4 "$OUT/Cleartune-1.7.1-modern.apk" | tail -1
+"$BT/aapt2" dump badging "$OUT/Cleartune-1.7.1-modern.apk" | head -8
+ls -lh "$OUT/Cleartune-1.7.1-modern.apk"
