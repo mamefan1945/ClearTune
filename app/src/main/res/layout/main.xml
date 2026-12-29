@@ -1,20 +1,237 @@
 <?xml version="1.0" encoding="utf-8"?>
-<com.bitcount.cleartune.ScalingLayout android:layout_gravity="center_vertical" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent" bc:virtualWidth="320" bc:virtualHeight="460"
-  xmlns:android="http://schemas.android.com/apk/res/android"
-  xmlns:bc="http://schemas.android.com/apk/res/com.bitcount.cleartune">
-    <ImageView android:id="@id/ImageView01" android:background="@drawable/back" android:layout_width="320.0px" android:layout_height="460.0px" android:scaleType="centerInside" bc:layout_x="0" bc:layout_y="0" />
-    <view android:id="@id/notewheel" android:layout_width="300.0px" android:layout_height="215.0px" bc:layout_x="10" bc:layout_y="215" class="com.bitcount.cleartune.NoteWheel" />
-    <view android:id="@id/needleview" android:layout_width="300.0px" android:layout_height="92.0px" bc:layout_x="10" bc:layout_y="33" class="com.bitcount.cleartune.NeedleView" />
-    <view android:id="@id/octaveView" android:visibility="invisible" android:layout_width="300.0px" android:layout_height="92.0px" bc:layout_x="10" bc:layout_y="33" class="com.bitcount.cleartune.OctaveView" />
-    <ImageView android:id="@id/hud_image" android:background="@drawable/hud" android:layout_width="150.0px" android:layout_height="24.0px" android:scaleType="centerInside" bc:layout_x="85" bc:layout_y="28" />
-    <TextView android:textColor="#ff000000" android:gravity="center|left" android:id="@id/hud_note" android:layout_width="100.0px" android:layout_height="24.0px" android:text="A4" bc:layout_x="100" bc:layout_y="30" />
-    <TextView android:textColor="#ff000000" android:gravity="center|right" android:id="@id/hud_freq" android:layout_width="85.0px" android:layout_height="24.0px" android:text="440.0Hz" bc:layout_x="135" bc:layout_y="30" />
-    <ImageView android:id="@id/indicator" android:layout_width="51.0px" android:layout_height="71.0px" android:src="@drawable/indicator_sel" bc:layout_x="135" bc:layout_y="171" />
-    <ToggleButton android:id="@id/lockButton" android:background="@drawable/lock_sel" android:layout_width="72.0px" android:layout_height="36.0px" android:textOn="" android:textOff="" bc:layout_x="124" bc:layout_y="396" />
-    <ToggleButton android:id="@id/powerButton" android:background="@drawable/power_sel" android:layout_width="80.0px" android:layout_height="80.0px" android:textOn="" android:textOff="" bc:layout_x="120" bc:layout_y="119" />
-    <ToggleButton android:id="@id/tunerButton" android:background="@drawable/tuner_sel" android:layout_width="38.0px" android:layout_height="68.0px" android:textOn="" android:textOff="" bc:layout_x="25" bc:layout_y="137" />
-    <ToggleButton android:id="@id/pitchButton" android:background="@drawable/pitch_sel" android:layout_width="56.0px" android:layout_height="65.0px" android:textOn="" android:textOff="" bc:layout_x="249" bc:layout_y="140" />
-    <ImageButton android:id="@id/infoButton" android:background="@null" android:paddingLeft="0.0px" android:paddingTop="0.0px" android:paddingRight="0.0px" android:paddingBottom="0.0px" android:layout_width="38.0px" android:layout_height="38.0px" android:src="@drawable/info_sel" android:scaleType="fitXY" bc:layout_x="278" bc:layout_y="424" />
-    <View android:id="@id/textBackground" android:background="#2485bf6f" android:layout_width="300.0px" android:layout_height="18.0px" bc:layout_x="10" bc:layout_y="5" />
-    <TextView android:textColor="#ff9a9642" android:gravity="center" android:id="@id/statusBar" android:layout_width="300.0px" android:layout_height="18.0px" android:text="Equal Temperament" bc:layout_x="10" bc:layout_y="3" />
-</com.bitcount.cleartune.ScalingLayout>
+<!-- Modernized main screen (1.6.0): responsive LinearLayout replacing the
+     fixed 320x460 ScalingLayout canvas. All view IDs and the custom views
+     (NoteWheel / NeedleView / OctaveView) are unchanged, so the existing
+     wiring in Cleartune.java keeps working. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_main"
+    android:orientation="vertical"
+    android:paddingLeft="16dp"
+    android:paddingTop="16dp"
+    android:paddingRight="16dp"
+    android:paddingBottom="16dp">
+
+    <!-- Header: app name, temperament/calibration status, settings -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="Cleartune"
+                android:textColor="@color/text_primary"
+                android:textSize="22sp" />
+
+            <TextView
+                android:id="@id/statusBar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="Equal Temperament"
+                android:textColor="@color/text_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <Button
+            android:id="@id/infoButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:background="@drawable/settings_btn_bg"
+            android:contentDescription="Settings"
+            android:drawableLeft="@drawable/ic_settings"
+            android:drawablePadding="8dp"
+            android:minWidth="0dp"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:text="Settings"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <!-- Mode switch: Tuner (microphone) vs Tone (pitch pipe) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/segmented_bg"
+        android:orientation="horizontal">
+
+        <ToggleButton
+            android:id="@id/tunerButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/segment_sel"
+            android:contentDescription="Tuner mode: listen with the microphone"
+            android:fontFamily="sans-serif-medium"
+            android:textOff="Tuner"
+            android:textOn="Tuner"
+            android:textAllCaps="false"
+            android:textColor="@color/segment_text"
+            android:textSize="17sp" />
+
+        <ToggleButton
+            android:id="@id/pitchButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/segment_sel"
+            android:contentDescription="Tone mode: play a reference pitch"
+            android:fontFamily="sans-serif-medium"
+            android:textOff="Tone"
+            android:textOn="Tone"
+            android:textAllCaps="false"
+            android:textColor="@color/segment_text"
+            android:textSize="17sp" />
+    </LinearLayout>
+
+    <!-- Needle (tuner) / octave selector (tone) card -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="140dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/card"
+        android:padding="10dp">
+
+        <view
+            android:id="@id/needleview"
+            class="com.bitcount.cleartune.NeedleView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Cents deviation needle" />
+
+        <view
+            android:id="@id/octaveView"
+            class="com.bitcount.cleartune.OctaveView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="Octave selector"
+            android:visibility="invisible" />
+    </FrameLayout>
+
+    <!-- Readout: note, cents, frequency (tuner mode, per preference) -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="72dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@id/hud_note"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:text="A4"
+            android:textColor="@color/text_primary"
+            android:textSize="40sp" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="16dp"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/hud_cents"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:text="+0¢"
+                android:textColor="@color/accent"
+                android:textSize="19sp" />
+
+            <TextView
+                android:id="@id/hud_freq"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="440.0 Hz"
+                android:textColor="@color/text_muted"
+                android:textSize="15sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- In-tune marker pointing at the current note on the wheel -->
+    <ImageView
+        android:id="@id/indicator"
+        android:layout_width="28dp"
+        android:layout_height="20dp"
+        android:layout_gravity="center_horizontal"
+        android:contentDescription="In-tune indicator"
+        android:src="@drawable/indicator_modern" />
+
+    <!-- Note wheel -->
+    <view
+        android:id="@id/notewheel"
+        class="com.bitcount.cleartune.NoteWheel"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:contentDescription="Note wheel" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Start/stop + lock -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginTop="10dp"
+        android:orientation="horizontal">
+
+        <ToggleButton
+            android:id="@id/powerButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginRight="12dp"
+            android:layout_weight="1.4"
+            android:background="@drawable/power_sel_modern"
+            android:contentDescription="Start or stop"
+            android:drawableLeft="@drawable/ic_power"
+            android:drawablePadding="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:textOff="Start"
+            android:textOn="Stop"
+            android:textAllCaps="false"
+            android:textColor="@color/power_text"
+            android:textSize="18sp" />
+
+        <ToggleButton
+            android:id="@id/lockButton"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/lock_sel_modern"
+            android:contentDescription="Lock to the selected note"
+            android:fontFamily="sans-serif-medium"
+            android:textOff="Lock note"
+            android:textOn="Locked"
+            android:textAllCaps="false"
+            android:textColor="@color/lock_text"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/modeHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="center"
+        android:text="Play a note — the needle shows how many cents sharp or flat you are."
+        android:textColor="@color/text_muted"
+        android:textSize="13sp" />
+</LinearLayout>

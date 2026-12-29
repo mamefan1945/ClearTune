@@ -3,6 +3,7 @@ package com.bitcount.cleartune;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.MotionEvent;
 import android.view.View;
@@ -27,13 +28,15 @@ public class OctaveView extends View implements View.OnTouchListener {
         super(context, attrs);
         this.paint = new Paint();
         this.paint.setAntiAlias(true);
-        this.paint.setARGB(255, 115, 115, 115);
+        this.paint.setColor(0xFF9FB0C0);
         this.paint.setStrokeWidth(2.0f);
+        this.paint.setTypeface(Typeface.DEFAULT_BOLD);
         this.paint.setStyle(Paint.Style.FILL);
         this.paint.setTextAlign(Paint.Align.CENTER);
         this.bigTextPaint = new Paint();
         this.bigTextPaint.setAntiAlias(true);
-        this.bigTextPaint.setARGB(255, 115, 115, 115);
+        this.bigTextPaint.setColor(0xFFF2F6F9);
+        this.bigTextPaint.setTypeface(Typeface.DEFAULT_BOLD);
         this.bigTextPaint.setStyle(Paint.Style.FILL);
         this.bigTextPaint.setTextAlign(Paint.Align.CENTER);
         this.bigTextPaint.setTextSize(16.0f);
@@ -64,7 +67,7 @@ public class OctaveView extends View implements View.OnTouchListener {
         int width = getWidth();
         if (action == 0 || action == 2) {
             float y = e.getY();
-            if (y > height / 4 && y < height - (height / 4)) {
+            if (y > height / 6 && y < height - (height / 6)) {
                 int octave = (((int) e.getX()) * 10) / width;
                 if (this.mOctave != octave) {
                     this.mOctave = octave;
@@ -87,6 +90,10 @@ public class OctaveView extends View implements View.OnTouchListener {
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
         if (changed) {
+            int height = bottom - top;
+            this.paint.setTextSize(height / 4.6f);
+            this.paint.setStrokeWidth(Math.max(2.0f, height / 55.0f));
+            this.bigTextPaint.setTextSize(height / 4.4f);
             Paint.FontMetrics metrics = this.paint.getFontMetrics();
             this.mFontOffsetY = (int) ((-metrics.ascent) / 2.0f);
             Paint.FontMetrics metrics2 = this.bigTextPaint.getFontMetrics();
@@ -104,24 +111,26 @@ public class OctaveView extends View implements View.OnTouchListener {
         int halfBoxWidth = boxWidth / 2;
         super.onDraw(canvas);
         canvas.drawColor(0);
-        this.paint.setARGB(255, 115, 115, 115);
         for (int i = 0; i < 10; i++) {
             int x = (i * boxWidth) + halfBoxWidth;
             if (this.mOctave == i) {
-                this.paint.setStyle(Paint.Style.FILL_AND_STROKE);
-                canvas.drawCircle(x, vertCenter, rad, this.paint);
                 this.paint.setStyle(Paint.Style.FILL);
-                this.paint.setARGB(255, 204, 204, 204);
+                this.paint.setColor(0xFF2DD4BF);
+                canvas.drawCircle(x, vertCenter, rad, this.paint);
+                this.paint.setColor(0xFF05302A);
                 canvas.drawText(NUMBERS[i], x, this.mFontOffsetY + vertCenter, this.paint);
-                this.paint.setARGB(255, 115, 115, 115);
             } else {
                 this.paint.setStyle(Paint.Style.STROKE);
+                this.paint.setColor(0xFF46586A);
                 canvas.drawCircle(x, vertCenter, rad, this.paint);
                 this.paint.setStyle(Paint.Style.FILL);
+                this.paint.setColor(0xFF9FB0C0);
                 canvas.drawText(NUMBERS[i], x, this.mFontOffsetY + vertCenter, this.paint);
             }
         }
+        this.bigTextPaint.setColor(0xFF2DD4BF);
         canvas.drawText(this.mFreqString, width / 2, (height - (height / 4)) + this.mBigFontOffsetY, this.bigTextPaint);
+        this.bigTextPaint.setColor(0xFF9FB0C0);
         canvas.drawText("Octave", width / 2, (height / 5) + this.mBigFontOffsetY, this.bigTextPaint);
     }
 

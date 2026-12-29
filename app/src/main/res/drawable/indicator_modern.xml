@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Down-pointing marker above the note wheel; accent when in tune
+     (selected), amber when off pitch. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <vector android:width="28dp" android:height="20dp"
+            android:viewportWidth="28" android:viewportHeight="20">
+            <path android:pathData="M2,2 L26,2 L14,18 Z" android:fillColor="#2DD4BF" />
+        </vector>
+    </item>
+    <item>
+        <vector android:width="28dp" android:height="20dp"
+            android:viewportWidth="28" android:viewportHeight="20">
+            <path android:pathData="M2,2 L26,2 L14,18 Z" android:fillColor="#FBBF24" />
+        </vector>
+    </item>
+</selector>

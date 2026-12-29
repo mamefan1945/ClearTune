@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.PowerManager;
@@ -16,10 +15,9 @@ import android.view.Menu;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.MenuItem;
-import android.view.TouchDelegate;
 import android.view.View;
 import android.widget.CompoundButton;
-import android.widget.ImageButton;
+import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.ToggleButton;
@@ -35,11 +33,12 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
     private static final String TAG = "Cleartune";
     private static NotationManager notationManager;
     private static TemperamentManager temperamentManager;
+    private TextView hudCents;
     private TextView hudFreq;
     private TextView hudNote;
-    private ImageView hudView;
+    private TextView modeHint;
     private ImageView indicator;
-    private ImageButton infoButton;
+    private Button infoButton;
     private int lastSelectedNote;
     private ToggleButton lockButton;
     private NeedleView needleView;
@@ -78,9 +77,23 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
     }
 
     private void setHudVisible(boolean visible) {
-        this.hudFreq.setVisibility(visible ? 0 : 4);
-        this.hudNote.setVisibility(visible ? 0 : 4);
-        this.hudView.setVisibility(visible ? 0 : 4);
+        int visibility = visible ? 0 : 4;
+        this.hudFreq.setVisibility(visibility);
+        this.hudNote.setVisibility(visibility);
+        this.hudCents.setVisibility(visibility);
+    }
+
+    private void updateModeHint() {
+        if (this.modeHint == null) {
+            return;
+        }
+        if (this.pitchButton.isChecked()) {
+            this.modeHint.setText("Tone: spin the wheel to pick a note, tap an octave above, then Start.");
+            this.powerButton.setContentDescription("Start or stop the reference tone");
+        } else {
+            this.modeHint.setText("Play a note \u2014 the needle shows how many cents sharp or flat you are.");
+            this.powerButton.setContentDescription("Start or stop listening");
+        }
     }
 
     @Override // android.app.Activity
@@ -122,23 +135,11 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
         this.powerButton = (ToggleButton) findViewById(R.id.powerButton);
         this.lockButton = (ToggleButton) findViewById(R.id.lockButton);
         this.indicator = (ImageView) findViewById(R.id.indicator);
-        this.infoButton = (ImageButton) findViewById(R.id.infoButton);
+        this.infoButton = (Button) findViewById(R.id.infoButton);
         this.hudNote = (TextView) findViewById(R.id.hud_note);
         this.hudFreq = (TextView) findViewById(R.id.hud_freq);
-        this.hudView = (ImageView) findViewById(R.id.hud_image);
-        final View parent = (View) this.infoButton.getParent();
-        parent.post(new Runnable() { // from class: com.bitcount.cleartune.Cleartune.1
-            @Override // java.lang.Runnable
-            public void run() {
-                Rect r = new Rect();
-                Cleartune.this.infoButton.getHitRect(r);
-                r.top -= 20;
-                r.left -= 20;
-                r.right += 5;
-                r.bottom += 5;
-                parent.setTouchDelegate(new TouchDelegate(r, Cleartune.this.infoButton));
-            }
-        });
+        this.hudCents = (TextView) findViewById(R.id.hud_cents);
+        this.modeHint = (TextView) findViewById(R.id.modeHint);
         this.infoButton.setOnClickListener(this);
         this.tunerButton.setOnCheckedChangeListener(this);
         this.pitchButton.setOnCheckedChangeListener(this);
@@ -201,6 +202,7 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
                 startTunerIfPermitted();
                 this.octaveView.setVisibility(4);
                 this.needleView.setVisibility(0);
+                updateModeHint();
                 return;
             }
             if (b == this.pitchButton) {
@@ -223,6 +225,7 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
                 this.indicator.invalidate();
                 this.indicator.setSelected(true);
                 this.noteWheel.spinToNote(this.lastSelectedNote);
+                updateModeHint();
                 return;
             }
             if (b == this.lockButton) {
@@ -363,17 +366,9 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
             return;
         }
         if (key.equals(Preferences.KEY_FREQUENCY_DISPLAY)) {
-            if (pref.getBoolean(Preferences.KEY_FREQUENCY_DISPLAY, false)) {
-                this.hudFreq.setVisibility(0);
-                this.hudNote.setVisibility(0);
-                this.hudView.setVisibility(0);
-                return;
-            } else {
-                this.hudFreq.setVisibility(4);
-                this.hudNote.setVisibility(4);
-                this.hudView.setVisibility(4);
-                return;
-            }
+            setHudVisible(pref.getBoolean(Preferences.KEY_FREQUENCY_DISPLAY, false)
+                    && this.tunerButton.isChecked());
+            return;
         }
         if (key.equals(Preferences.KEY_SAMPLING_RATE_48K)) {
             this.tuner.setSamplingRate(pref.getBoolean(Preferences.KEY_SAMPLING_RATE_48K, false) ? 48000 : -1);
@@ -441,7 +436,11 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
                     Cleartune.this.indicator.setSelected(true);
                 }
                 if (this.updateDisplay) {
-                    Cleartune.this.hudFreq.setText(String.format("%.1fHz", Float.valueOf(this.current_frequency)));
+                    Cleartune.this.hudFreq.setText(String.format("%.1f Hz", Float.valueOf(this.current_frequency)));
+                    Cleartune.this.hudCents.setText(String.format("%+.0f\u00a2", Float.valueOf(this.cents_off)));
+                    Cleartune.this.hudCents.setTextColor(
+                            (this.cents_off >= -3.0f && this.cents_off <= 3.0f)
+                                    ? 0xFF2DD4BF : 0xFFFBBF24);
                     Cleartune.this.hudNote.setText(String.format("%s%d", NoteWheel.STANDARD_NOTE_NAMES[this.note], Integer.valueOf(this.octave)));
                     if (!Cleartune.this.lockButton.isChecked()) {
                         Cleartune.this.noteWheel.setNote(this.note + (this.cents_off / 100.0f));

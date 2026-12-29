@@ -4,9 +4,7 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Typeface;
-import android.graphics.drawable.BitmapDrawable;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.View;
 
 /* loaded from: classes.dex */
@@ -19,7 +17,7 @@ public class NeedleView extends View implements Runnable {
     private int contentWidth;
     private boolean isPosted;
     private Paint littlePaint;
-    private BitmapDrawable needle;
+    private int needleAlpha;
     private float needleAcceleration;
     private float needleCenter;
     private int needleHeight;
@@ -38,44 +36,41 @@ public class NeedleView extends View implements Runnable {
 
     public NeedleView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        this.needle = null;
+        this.needleAlpha = 255;
         this.typeface = Typeface.DEFAULT_BOLD;
         this.bigPaint = new Paint();
         this.bigPaint.setTextSize(24.0f);
         this.tickPaint = new Paint();
-        this.tickPaint.setColor(-12303292);
+        this.tickPaint.setColor(0xFF46586A);
         this.tickPaint.setStrokeWidth(2.0f);
         this.tickPaint.setAntiAlias(true);
         this.littlePaint = new Paint();
         this.littlePaint.setTextSize(12.0f);
         this.littlePaint.setAntiAlias(true);
         this.littlePaint.setTypeface(this.typeface);
-        this.littlePaint.setColor(-16777216);
+        this.littlePaint.setColor(0xFF9FB0C0);
+        this.littlePaint.setTextAlign(Paint.Align.CENTER);
         this.needlePaint = new Paint();
-        this.needle = (BitmapDrawable) getResources().getDrawable(R.drawable.needle);
-        if (this.needle != null) {
-            this.needleWidth = this.needle.getIntrinsicWidth();
-            this.needleHeight = this.needle.getIntrinsicHeight();
-        } else {
-            Log.d("Cleartune", "Couldn't load needle!");
-        }
+        this.needlePaint.setColor(0xFF2DD4BF);
+        this.needlePaint.setAntiAlias(true);
+        this.needlePaint.setStrokeCap(Paint.Cap.ROUND);
     }
 
     public void setNeedleAlpha(int alpha) {
-        this.needle.setAlpha(alpha);
+        this.needleAlpha = Math.max(0, Math.min(255, alpha));
         invalidate();
     }
 
+    /** X position for a cents value; inset so the needle is never clipped. */
+    private float xForValue(float value) {
+        float margin = this.contentWidth * 0.03f;
+        float usable = this.contentWidth - (2.0f * margin);
+        float x = margin + ((25.0f + value) * usable) / 50.0f;
+        return Math.max(margin, Math.min(this.contentWidth - margin, x));
+    }
+
     private int calculateNeedlePos(float value) {
-        int width = this.contentWidth;
-        int needlePos = (int) (((25.0f + value) * width) / 50.0f);
-        if (needlePos < 0) {
-            return 0;
-        }
-        if (needlePos > width) {
-            return width;
-        }
-        return needlePos;
+        return (int) xForValue(value);
     }
 
     public void setAnimationEnabled(boolean enabled) {
@@ -88,32 +83,28 @@ public class NeedleView extends View implements Runnable {
         if (changed) {
             this.contentHeight = bottom - top;
             this.contentWidth = right - left;
-            this.needleY = this.contentHeight - this.needleHeight;
-            this.needleCenter = calculateNeedlePos(0.0f);
-            this.littlePaint.setTextSize(this.contentHeight / 7.7f);
+            this.needleWidth = Math.max(6, this.contentHeight / 16);
+            this.needleHeight = this.contentHeight;
+            this.needleY = 0;
+            this.needleCenter = calculateNeedlePos(this.animationValue);
+            this.littlePaint.setTextSize(this.contentHeight / 6.5f);
             this.littlePaint.setAntiAlias(true);
             this.littlePaint.setTypeface(this.typeface);
-            this.littlePaint.setColor(-16777216);
+            this.littlePaint.setColor(0xFF9FB0C0);
+            this.littlePaint.setTextAlign(Paint.Align.CENTER);
+            this.tickPaint.setStrokeWidth(Math.max(2.0f, this.contentHeight / 60.0f));
+            this.needlePaint.setStrokeWidth(Math.max(5.0f, this.contentHeight / 22.0f));
         }
     }
 
     public void setValue(float value) {
         if (!this.animationEnabled) {
-            int height = getHeight();
-            int l = (int) (this.needleCenter - (this.needleWidth / 2));
-            int r = calculateNeedlePos(value);
             this.value = value;
             this.animationValue = value;
             this.targetValue = value;
-            this.needleCenter = r;
-            this.needle.setBounds((int) (this.needleCenter - (this.needleWidth / 2)), this.needleY, (int) (this.needleCenter + (this.needleWidth / 2)), this.needleY + this.needleHeight);
-            if (l > r) {
-                invalidate(r - this.needleWidth, 0, this.needleWidth + l, height);
-                return;
-            } else {
-                invalidate(l - this.needleWidth, 0, this.needleWidth + r, height);
-                return;
-            }
+            this.needleCenter = calculateNeedlePos(value);
+            invalidate();
+            return;
         }
         if (this.value != value) {
             if (value < -23.0f) {
@@ -152,16 +143,8 @@ public class NeedleView extends View implements Runnable {
         } else {
             this.animationValue += this.needleVelocity * dt;
         }
-        int height = getHeight();
-        int l = (int) (this.needleCenter - (this.needleWidth / 2));
-        int r = calculateNeedlePos(this.animationValue);
-        this.needleCenter = r;
-        this.needle.setBounds((int) (this.needleCenter - (this.needleWidth / 2)), this.needleY, (int) (this.needleCenter + (this.needleWidth / 2)), this.needleY + this.needleHeight);
-        if (l > r) {
-            invalidate(r - this.needleWidth, 0, this.needleWidth + l, height);
-        } else {
-            invalidate(l - this.needleWidth, 0, this.needleWidth + r, height);
-        }
+        this.needleCenter = calculateNeedlePos(this.animationValue);
+        invalidate();
         if (this.needleVelocity != 0.0f) {
             postDelayed(this, 1000 / FRAME_RATE);
         } else {
@@ -171,12 +154,12 @@ public class NeedleView extends View implements Runnable {
 
     @Override // android.view.View
     protected void onDraw(Canvas canvas) {
-        float lineHeight;
         super.onDraw(canvas);
         int bottom = this.contentHeight;
         canvas.drawColor(0);
         for (int i = -25; i < 25; i++) {
-            int x = (this.contentWidth * (i + 25)) / 50;
+            float x = xForValue(i);
+            float lineHeight;
             if (i == 0) {
                 lineHeight = this.contentHeight / 2.3f;
             } else if (i % 10 == 0) {
@@ -185,12 +168,31 @@ public class NeedleView extends View implements Runnable {
                 lineHeight = this.contentHeight / 4.6f;
             }
             if (i % 10 == 0) {
-                canvas.drawText(LABELS[(i / 10) + 2], x - 5, (this.contentHeight - lineHeight) - 20.0f, this.littlePaint);
+                canvas.drawText(LABELS[(i / 10) + 2], x,
+                        (this.contentHeight - lineHeight) - (this.littlePaint.getTextSize() * 0.45f),
+                        this.littlePaint);
             }
-            canvas.drawLine(x, bottom, x, bottom - lineHeight, this.tickPaint);
+            if (i == 0) {
+                // In-tune center tick in the accent color, drawn wider.
+                float w = this.tickPaint.getStrokeWidth();
+                this.tickPaint.setColor(0xFF2DD4BF);
+                this.tickPaint.setStrokeWidth(w * 2.2f);
+                canvas.drawLine(x, bottom, x, bottom - lineHeight, this.tickPaint);
+                this.tickPaint.setColor(0xFF46586A);
+                this.tickPaint.setStrokeWidth(w);
+            } else {
+                canvas.drawLine(x, bottom, x, bottom - lineHeight, this.tickPaint);
+            }
         }
-        if (this.needle != null) {
-            this.needle.draw(canvas);
-        }
+        // Needle: accent line with a round hub at the base, fading with
+        // signal confidence via needleAlpha (as the bitmap needle did).
+        float nx = this.needleCenter;
+        float top = this.contentHeight * 0.08f;
+        this.needlePaint.setAlpha(this.needleAlpha);
+        this.needlePaint.setStyle(Paint.Style.STROKE);
+        canvas.drawLine(nx, bottom - (this.contentHeight * 0.10f), nx, top, this.needlePaint);
+        this.needlePaint.setStyle(Paint.Style.FILL);
+        canvas.drawCircle(nx, bottom - (this.contentHeight * 0.10f),
+                Math.max(6.0f, this.contentHeight / 18.0f), this.needlePaint);
     }
 }

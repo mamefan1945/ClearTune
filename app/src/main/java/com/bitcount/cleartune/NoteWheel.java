@@ -28,6 +28,8 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
     private String[] note_names;
     private int octave;
     private Paint paint;
+    private Paint tickPaint;
+    private Paint discPaint;
     private int radius;
     private float spinTargetAngle;
     private long spinTick;
@@ -55,7 +57,12 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         this.wheelAcceleration = 0.0f;
         this.note_names = STANDARD_NOTE_NAMES;
         this.paint = new Paint();
-        this.paint.setColor(-16777216);
+        this.paint.setColor(0xFFE6EDF3);
+        this.tickPaint = new Paint();
+        this.tickPaint.setColor(0xFF5B6B7A);
+        this.tickPaint.setAntiAlias(true);
+        this.discPaint = new Paint();
+        this.discPaint.setAntiAlias(true);
         this.paint.setTextSize(38.0f);
         this.paint.setTypeface(Typeface.DEFAULT_BOLD);
         this.paint.setAntiAlias(true);
@@ -270,21 +277,24 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         int width = r - l;
         int height = b - t;
         int n = 0;
-        this.radius = height + 15;
+        // Responsive geometry (1.6.0): radius from width, not height, so the
+        // wheel keeps its proportions on tall screens. Center sits just
+        // below the view; only the top arc of the disc is visible, as before.
+        this.radius = (int) (width * 0.78f);
         this.cx = width / 2;
-        this.cy = (int) (height * 1.069767f);
+        this.cy = this.radius + (int) (height * 0.04f);
         for (int i = 0; i < 240; i += 2) {
             if (i % 20 == 0) {
-                f = height;
+                f = this.radius;
                 f2 = 6.0f;
             } else if (i % 10 == 0) {
-                f = height;
+                f = this.radius;
                 f2 = 8.6f;
             } else if (i % 5 == 0) {
-                f = height;
+                f = this.radius;
                 f2 = 7.2f;
             } else {
-                f = height;
+                f = this.radius;
                 f2 = 12.0f;
             }
             float len = f / f2;
@@ -294,8 +304,9 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
             this.lines[n + 3] = (((float) Math.cos(((6.283185307179586d * i) / 240.0d) - 3.141592653589793d)) * (this.radius - len)) + this.cy;
             n += 4;
         }
-        this.paint.setColor(-16777216);
-        this.paint.setTextSize(height / 5.5f);
+        this.paint.setColor(0xFFE6EDF3);
+        this.paint.setTextSize(width / 9.5f);
+        this.tickPaint.setStrokeWidth(Math.max(2.0f, this.radius / 110.0f));
         this.paint.setTypeface(Typeface.DEFAULT_BOLD);
         this.paint.setAntiAlias(true);
         this.paint.setStrokeWidth(height / 86.0f);
@@ -313,17 +324,26 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
         } else if (angle >= 360.0f) {
             angle -= 360.0f;
         }
+        // Subtle disc behind the top arc of the wheel.
+        this.discPaint.setStyle(Paint.Style.FILL);
+        this.discPaint.setColor(0xFF171F29);
+        canvas.drawCircle(this.cx, this.cy, this.radius, this.discPaint);
+        this.discPaint.setStyle(Paint.Style.STROKE);
+        this.discPaint.setStrokeWidth(Math.max(2.0f, this.radius / 90.0f));
+        this.discPaint.setColor(0xFF2B3A4A);
+        canvas.drawCircle(this.cx, this.cy, this.radius, this.discPaint);
+        canvas.save();
         canvas.rotate(angle, this.cx, this.cy);
         int startIndex = ((((int) angle) - 60) * 120) / 360;
         int endIndex = ((((int) angle) + 60) * 120) / 360;
         if (startIndex < 0) {
-            canvas.drawLines(this.lines, (startIndex + 120) << 2, (-startIndex) << 2, this.paint);
-            canvas.drawLines(this.lines, 0, endIndex << 2, this.paint);
+            canvas.drawLines(this.lines, (startIndex + 120) << 2, (-startIndex) << 2, this.tickPaint);
+            canvas.drawLines(this.lines, 0, endIndex << 2, this.tickPaint);
         } else if (endIndex >= 120) {
-            canvas.drawLines(this.lines, startIndex << 2, (120 - startIndex) << 2, this.paint);
-            canvas.drawLines(this.lines, 0, (endIndex - 120) << 2, this.paint);
+            canvas.drawLines(this.lines, startIndex << 2, (120 - startIndex) << 2, this.tickPaint);
+            canvas.drawLines(this.lines, 0, (endIndex - 120) << 2, this.tickPaint);
         } else {
-            canvas.drawLines(this.lines, startIndex << 2, (endIndex - startIndex) << 2, this.paint);
+            canvas.drawLines(this.lines, startIndex << 2, (endIndex - startIndex) << 2, this.tickPaint);
         }
         int startIndex2 = ((((int) angle) - 30) * 120) / 360;
         int endIndex2 = ((((int) angle) + 30) * 120) / 360;
@@ -334,7 +354,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
                 if (accumRotation != 0) {
                     canvas.rotate(accumRotation, this.cx, this.cy);
                 }
-                canvas.drawText(this.note_names[i], this.cx, this.cy * 0.39805f, this.paint);
+                canvas.drawText(this.note_names[i], this.cx, this.cy - (this.radius * 0.72f), this.paint);
                 accumRotation = 30;
             } else {
                 accumRotation += 30;
@@ -344,6 +364,7 @@ public class NoteWheel extends View implements View.OnTouchListener, Runnable {
                 currentAngle -= 360;
             }
         }
+        canvas.restore();
         long now = System.currentTimeMillis();
         this.totalTime += now - tick;
         this.frames++;
