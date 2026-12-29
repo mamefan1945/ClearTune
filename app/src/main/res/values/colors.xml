@@ -1,13 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="bg">#0D1117</color>
-    <color name="bg_top">#121A23</color>
-    <color name="surface">#171F29</color>
-    <color name="surface_raised">#1E2936</color>
-    <color name="stroke">#2B3A4A</color>
-    <color name="text_primary">#F2F6F9</color>
-    <color name="text_muted">#9FB0C0</color>
-    <color name="accent">#2DD4BF</color>
-    <color name="accent_dark">#05302A</color>
-    <color name="warn">#FBBF24</color>
+    <!-- 1.7.0 skeuomorphic instrument palette: gunmetal, brass, cream, amber -->
+    <color name="bg">#14161A</color>
+    <color name="bg_top">#3B4149</color>
+    <color name="surface">#26292E</color>
+    <color name="surface_raised">#33383F</color>
+    <color name="stroke">#4A5058</color>
+    <color name="text_primary">#F3E9D2</color>
+    <color name="text_muted">#B8AE97</color>
+    <color name="accent">#FFB340</color>
+    <color name="accent_dark">#3A2403</color>
+    <color name="warn">#FFB340</color>
+    <color name="brass">#C9A227</color>
+    <color name="lamp_green">#69F07A</color>
 </resources>

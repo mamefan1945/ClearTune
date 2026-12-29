@@ -1,17 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Down-pointing marker above the note wheel; accent when in tune
-     (selected), amber when off pitch. -->
+<!-- Jewel pilot lamp + brass index pointer above the disc.
+     Selected (in tune): green jewel lit. Otherwise: amber jewel. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
-        <vector android:width="28dp" android:height="20dp"
-            android:viewportWidth="28" android:viewportHeight="20">
-            <path android:pathData="M2,2 L26,2 L14,18 Z" android:fillColor="#2DD4BF" />
+        <vector android:width="64dp" android:height="30dp"
+            android:viewportWidth="64" android:viewportHeight="30">
+            <path android:pathData="M32,1 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0"
+                android:fillColor="#3369F07A" />
+            <path android:pathData="M32,13 L44,13 L32,29 L20,13 Z"
+                android:fillColor="#8A6414" android:strokeColor="#241A04"
+                android:strokeWidth="1" />
+            <path android:pathData="M32,14.5 L41,14.5 L32,26.5 L23,14.5 Z"
+                android:fillColor="#C9A227" />
+            <path android:pathData="M32,3 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0"
+                android:fillColor="#69F07A" android:strokeColor="#0E2E14"
+                android:strokeWidth="1.2" />
+            <path android:pathData="M29.5,5.5 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                android:fillColor="#E4FFD9" />
         </vector>
     </item>
     <item>
-        <vector android:width="28dp" android:height="20dp"
-            android:viewportWidth="28" android:viewportHeight="20">
-            <path android:pathData="M2,2 L26,2 L14,18 Z" android:fillColor="#FBBF24" />
+        <vector android:width="64dp" android:height="30dp"
+            android:viewportWidth="64" android:viewportHeight="30">
+            <path android:pathData="M32,1 m-13,0 a13,13 0 1,0 26,0 a13,13 0 1,0 -26,0"
+                android:fillColor="#33FFB340" />
+            <path android:pathData="M32,13 L44,13 L32,29 L20,13 Z"
+                android:fillColor="#8A6414" android:strokeColor="#241A04"
+                android:strokeWidth="1" />
+            <path android:pathData="M32,14.5 L41,14.5 L32,26.5 L23,14.5 Z"
+                android:fillColor="#C9A227" />
+            <path android:pathData="M32,3 m-7,0 a7,7 0 1,0 14,0 a7,7 0 1,0 -14,0"
+                android:fillColor="#FFB340" android:strokeColor="#3A2403"
+                android:strokeWidth="1.2" />
+            <path android:pathData="M29.5,5.5 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0"
+                android:fillColor="#FFE9A8" />
         </vector>
     </item>
 </selector>

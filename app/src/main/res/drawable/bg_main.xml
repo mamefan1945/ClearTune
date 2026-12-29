@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Fallback behind the FaceplateLayout's brushed-gunmetal bitmap. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient android:startColor="@color/bg_top" android:endColor="@color/bg"
         android:angle="270" />

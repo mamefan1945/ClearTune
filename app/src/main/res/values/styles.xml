@@ -5,8 +5,8 @@
         <item name="android:windowNoTitle">true</item>
     </style>
 
-    <!-- Modern dark theme used by every activity (main, settings, info,
-         temperament/notation pickers and editors). -->
+    <!-- Warm instrument theme used by every activity (main, settings, info,
+         temperament/notation pickers and editors): gunmetal, cream, amber. -->
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:colorBackground">@color/bg</item>
@@ -16,7 +16,7 @@
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:colorControlNormal">@color/text_muted</item>
         <item name="android:colorControlActivated">@color/accent</item>
-        <item name="android:colorControlHighlight">#332DD4BF</item>
+        <item name="android:colorControlHighlight">#33FFB340</item>
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:listDivider">@color/stroke</item>
         <item name="android:statusBarColor">@color/bg</item>

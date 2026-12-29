@@ -440,7 +440,7 @@ public class Cleartune extends Activity implements SharedPreferences.OnSharedPre
                     Cleartune.this.hudCents.setText(String.format("%+.0f\u00a2", Float.valueOf(this.cents_off)));
                     Cleartune.this.hudCents.setTextColor(
                             (this.cents_off >= -3.0f && this.cents_off <= 3.0f)
-                                    ? 0xFF2DD4BF : 0xFFFBBF24);
+                                    ? 0xFF69F07A : 0xFFFFB340);
                     Cleartune.this.hudNote.setText(String.format("%s%d", NoteWheel.STANDARD_NOTE_NAMES[this.note], Integer.valueOf(this.octave)));
                     if (!Cleartune.this.lockButton.isChecked()) {
                         Cleartune.this.noteWheel.setNote(this.note + (this.cents_off / 100.0f));

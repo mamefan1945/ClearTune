@@ -1,4 +1,4 @@
-# Cleartune modernized (1.6.0-modern)
+# Cleartune modernized (1.7.0-modern)
 
 Rebuild of Cleartune 1.5.1 (com.bitcount.cleartune, versionCode 16) so it
 installs and runs on current Android (built/targeted at API 37, Android 17;
@@ -20,9 +20,16 @@ minSdk 26).
   notations and settings are preserved.
 - 1.6.0 modernized the UI: responsive dark layout (replacing the fixed
   320x460 canvas), a labeled Tuner/Tone mode switch, labeled Start/Stop
-  and Lock controls, a large note/cents/frequency readout, and a drawn
-  needle/note wheel in place of the original skeuomorphic PNG chrome.
-  Pitch detection and tone synthesis are unchanged.
+  and Lock controls, and a large note/cents/frequency readout.
+- 1.7.0 restyled that UI as a skeuomorphic physical instrument: brushed
+  gunmetal faceplate with corner screws, engraved brass nameplate,
+  machined push-buttons with pilot lamps, an analog cents meter under
+  glass (cream dial, red/green zones), an inset amber LCD readout, and
+  a large machined-brass note disc — notes engraved around its outer
+  edge, knurled rim, only the top arc visible through the panel cutout.
+  All rendering is procedural (Canvas + gradient/vector drawables, static
+  faces cached in bitmaps); no new image assets. Pitch detection and
+  tone synthesis are unchanged.
 - Replaced the native library with pure Java:
   - `PitchDetector.java` — FFT-autocorrelation (NSDF / McLeod-style)
     pitch detection, 25–4000 Hz, tested on synthetic harmonic tones

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Engraved dark-brass nameplate with corner screws. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:top="3dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#66000000" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:bottom="2dp">
+        <shape android:shape="rectangle">
+            <gradient android:startColor="#7A5F1E" android:centerColor="#5C4712"
+                android:endColor="#40300A" android:angle="270" />
+            <corners android:radius="10dp" />
+            <stroke android:width="1dp" android:color="#241A04" />
+        </shape>
+    </item>
+    <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="5dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@android:color/transparent" />
+            <corners android:radius="8dp" />
+            <stroke android:width="1dp" android:color="#59FFF2CC" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:top="6dp" android:width="9dp" android:height="9dp"
+        android:gravity="left|top">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="6dp"
+                android:centerX="0.38" android:centerY="0.38"
+                android:startColor="#D7DCE2" android:centerColor="#8A929C"
+                android:endColor="#4A5058" />
+            <stroke android:width="1dp" android:color="#23262B" />
+        </shape>
+    </item>
+    <item android:right="6dp" android:top="6dp" android:width="9dp" android:height="9dp"
+        android:gravity="right|top">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="6dp"
+                android:centerX="0.38" android:centerY="0.38"
+                android:startColor="#D7DCE2" android:centerColor="#8A929C"
+                android:endColor="#4A5058" />
+            <stroke android:width="1dp" android:color="#23262B" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:bottom="8dp" android:width="9dp" android:height="9dp"
+        android:gravity="left|bottom">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="6dp"
+                android:centerX="0.38" android:centerY="0.38"
+                android:startColor="#D7DCE2" android:centerColor="#8A929C"
+                android:endColor="#4A5058" />
+            <stroke android:width="1dp" android:color="#23262B" />
+        </shape>
+    </item>
+    <item android:right="6dp" android:bottom="8dp" android:width="9dp" android:height="9dp"
+        android:gravity="right|bottom">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="6dp"
+                android:centerX="0.38" android:centerY="0.38"
+                android:startColor="#D7DCE2" android:centerColor="#8A929C"
+                android:endColor="#4A5058" />
+            <stroke android:width="1dp" android:color="#23262B" />
+        </shape>
+    </item>
+</layer-list>
