@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.bitcount.cleartune"
+    android:versionCode="17"
+    android:versionName="1.5.2-modern">
+
+    <uses-sdk
+        android:minSdkVersion="26"
+        android:targetSdkVersion="37" />
+
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <uses-feature
+        android:name="android.hardware.microphone"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:hardwareAccelerated="true"
+        android:icon="@drawable/icon"
+        android:label="@string/app_name"
+        android:theme="@android:style/Theme.NoTitleBar">
+
+        <activity
+            android:name=".Cleartune"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".Preferences" android:exported="false" android:label="Settings" />
+        <activity android:name=".TemperamentSelectionActivity" android:exported="false" android:label="Select Temperament" />
+        <activity android:name=".EditTemperamentActivity" android:exported="false" android:label="Edit Temperament" />
+        <activity android:name=".NotationSelectionActivity" android:exported="false" android:label="Select Notation" />
+        <activity android:name=".EditNotationActivity" android:exported="false" android:label="Edit Notation" />
+        <activity android:name=".InfoActivity" android:exported="false" android:label="Info" />
+    </application>
+</manifest>

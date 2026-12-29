@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="layout_x" format="integer" />
+    <attr name="layout_y" format="integer" />
+    <attr name="virtualWidth" format="integer" />
+    <attr name="virtualHeight" format="integer" />
+    <declare-styleable name="ScalingLayout">
+        <attr name="layout_x" />
+        <attr name="layout_y" />
+        <attr name="virtualWidth" />
+        <attr name="virtualHeight" />
+    </declare-styleable>
+</resources>

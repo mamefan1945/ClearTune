@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:key="0" />
+    <PreferenceCategory android:title="Strings">
+        <Preference android:key="1" />
+        <Preference android:key="2" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Pythagorean/Just">
+        <Preference android:key="3" />
+        <Preference android:key="4" />
+        <Preference android:key="5" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Meantone">
+        <Preference android:key="6" />
+        <Preference android:key="7" />
+        <Preference android:key="8" />
+        <Preference android:key="9" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Well Tempered">
+        <Preference android:key="10" />
+        <Preference android:key="11" />
+        <Preference android:key="12" />
+        <Preference android:key="13" />
+        <Preference android:key="14" />
+        <Preference android:key="15" />
+        <Preference android:key="16" />
+        <Preference android:key="17" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="French">
+        <Preference android:key="18" />
+        <Preference android:key="19" />
+        <Preference android:key="20" />
+        <Preference android:key="21" />
+        <Preference android:key="22" />
+        <Preference android:key="23" />
+    </PreferenceCategory>
+</PreferenceScreen>

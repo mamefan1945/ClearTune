@@ -1,0 +1,55 @@
+# Cleartune modernized (1.5.2-modern)
+
+Rebuild of Cleartune 1.5.1 (com.bitcount.cleartune, versionCode 16) so it
+installs and runs on current Android (built/targeted at API 37, Android 17;
+minSdk 26).
+
+## Why the original would not work
+
+- `targetSdkVersion 16` — modern Android refuses to install apps targeting
+  below API 23.
+- Its pitch detection and pitch-pipe synthesis lived in
+  `lib/armeabi/libcleartune.so`, a 32-bit ARMv5 native library. Current
+  Pixels are 64-bit-only and cannot load it at all.
+- No runtime `RECORD_AUDIO` permission request, no `android:exported`
+  flags, deprecated screen wake lock, no edge-to-edge handling.
+
+## What was done
+
+- Decompiled resources with apktool and Java with jadx; the original UI,
+  layouts, temperaments, notations and settings are preserved.
+- Replaced the native library with pure Java:
+  - `PitchDetector.java` — FFT-autocorrelation (NSDF / McLeod-style)
+    pitch detection, 25–4000 Hz, tested on synthetic harmonic tones
+    (sub-cent accuracy; silence/noise rejected by clarity + level gates).
+  - `Tuner.java` — same API/delegate contract as the original; honors
+    calibration, temperament offsets, locked-note mode and needle damping.
+    Uses the UNPROCESSED mic source when available (no AGC mangling).
+  - `PitchPipe.java` — sine/triangle/square/sawtooth synthesis via a
+    modern `AudioTrack`, phase-continuous with click-free fades.
+- Manifest: targetSdk 37, exported flags, runtime mic permission,
+  `FLAG_KEEP_SCREEN_ON` instead of the wake lock (WAKE_LOCK permission
+  dropped), system-bar insets on every activity for edge-to-edge.
+
+## Install note
+
+This build is signed with a new key (the original developer key is not
+available), so Android will not install it over an existing Cleartune
+install. Uninstall the old app first; its settings/custom temperaments
+will not carry over.
+
+## Assets
+
+The PNG drawables are added separately from the initial text-only push;
+see `docs/png-assets.txt` for the exact paths the build expects.
+
+## Rebuild
+
+`./build.sh` — aapt2 + javac + d8, no Gradle. Needs a JDK and an Android
+SDK with build-tools and platform API 37 (`JAVA_HOME` / `ANDROID_HOME`, or
+`tools/jdk` + `tools/android-sdk`). It generates a local signing keystore
+(`cleartune.keystore`, not committed); keep yours if you want future
+rebuilds to install as updates to the same build.
+
+`test/TestPitch.java` exercises the pitch detector on a desktop JVM:
+compile it together with `PitchDetector.java` and run `TestPitch`.

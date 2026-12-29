@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:key="rootPreferenceScreen"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="General">
+        <com.bitcount.cleartune.IntegerListPreference android:entries="@array/standardNoteNames" android:title="Transposition" android:key="transposition" android:defaultValue="0" android:dialogTitle="Transposition" android:entryValues="@array/standardNoteValues" />
+        <com.bitcount.cleartune.IntegerListPreference android:entries="@array/waveformNames" android:title="Pitch Pipe Waveform" android:key="waveform" android:defaultValue="0" android:dialogTitle="Pitch Pipe Waveform" android:entryValues="@array/waveformValues" />
+        <com.bitcount.cleartune.IntegerListPreference android:entries="@array/needleDampingNames" android:title="Needle Damping" android:key="needle_damping" android:defaultValue="2" android:dialogTitle="Needle Damping" android:entryValues="@array/needleDampingValues" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Advanced">
+        <com.bitcount.cleartune.CalibrationPreference android:title="A4 Calibration" android:key="calibration_frequency" android:summary="This allows you to set the A4" android:defaultValue="440.0" android:inputType="phone" />
+        <CheckBoxPreference android:title="Frequency Display" android:key="hud_enabled" android:defaultValue="false" />
+        <PreferenceScreen android:title="Notation" android:key="notationPref" />
+        <PreferenceScreen android:title="Temperament" android:key="temperamentPref" />
+        <com.bitcount.cleartune.IntegerListPreference android:entries="@array/standardNoteNames" android:title="Temperament Root" android:key="temperament_root" android:defaultValue="0" android:dialogTitle="Temperament Root" android:entryValues="@array/standardNoteValues" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Debug" android:key="debug_preferences">
+        <CheckBoxPreference android:title="48k Sampling rate" android:key="sampling_rate_override" android:defaultValue="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

@@ -1,0 +1,39 @@
+PNG drawable assets are not committed through the text-only push that
+seeded this repository. Add these files (from the original Cleartune
+1.5.1 APK resources) at exactly these paths for the build to succeed:
+
+app/src/main/res/drawable-hdpi-v4/icon.png
+app/src/main/res/drawable-hdpi-v4/needle.png
+app/src/main/res/drawable-large-mdpi-v4/needle.png
+app/src/main/res/drawable-mdpi-v4/icon.png
+app/src/main/res/drawable-xhdpi-v4/icon.png
+app/src/main/res/drawable/back.png
+app/src/main/res/drawable/back_med.png
+app/src/main/res/drawable/fork_off.png
+app/src/main/res/drawable/fork_off_med.png
+app/src/main/res/drawable/fork_on.png
+app/src/main/res/drawable/fork_on_med.png
+app/src/main/res/drawable/hud.png
+app/src/main/res/drawable/hud_med.png
+app/src/main/res/drawable/icon.png
+app/src/main/res/drawable/indicator_off.png
+app/src/main/res/drawable/indicator_off_med.png
+app/src/main/res/drawable/indicator_on.png
+app/src/main/res/drawable/indicator_on_med.png
+app/src/main/res/drawable/info_med.png
+app/src/main/res/drawable/info_med_dark.png
+app/src/main/res/drawable/light_off.png
+app/src/main/res/drawable/light_off_med.png
+app/src/main/res/drawable/light_on.png
+app/src/main/res/drawable/light_on_med.png
+app/src/main/res/drawable/logo.png
+app/src/main/res/drawable/more_button.png
+app/src/main/res/drawable/needle.png
+app/src/main/res/drawable/pitch_off.png
+app/src/main/res/drawable/pitch_off_med.png
+app/src/main/res/drawable/pitch_on.png
+app/src/main/res/drawable/pitch_on_med.png
+app/src/main/res/drawable/power_off.png
+app/src/main/res/drawable/power_off_med.png
+app/src/main/res/drawable/power_on.png
+app/src/main/res/drawable/power_on_med.png

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item type="id" name="temperament_name" />
+    <item type="id" name="temperament_offset_1" />
+    <item type="id" name="temperament_offset_2" />
+    <item type="id" name="temperament_offset_3" />
+    <item type="id" name="temperament_offset_4" />
+    <item type="id" name="temperament_offset_5" />
+    <item type="id" name="temperament_offset_6" />
+    <item type="id" name="temperament_offset_7" />
+    <item type="id" name="temperament_offset_8" />
+    <item type="id" name="temperament_offset_9" />
+    <item type="id" name="temperament_offset_10" />
+    <item type="id" name="temperament_offset_11" />
+    <item type="id" name="temperament_offset_12" />
+    <item type="id" name="saveButton" />
+    <item type="id" name="discardButton" />
+    <item type="id" name="ImageView01" />
+    <item type="id" name="notewheel" />
+    <item type="id" name="needleview" />
+    <item type="id" name="octaveView" />
+    <item type="id" name="hud_image" />
+    <item type="id" name="hud_note" />
+    <item type="id" name="hud_freq" />
+    <item type="id" name="indicator" />
+    <item type="id" name="lockButton" />
+    <item type="id" name="powerButton" />
+    <item type="id" name="tunerButton" />
+    <item type="id" name="pitchButton" />
+    <item type="id" name="infoButton" />
+    <item type="id" name="textBackground" />
+    <item type="id" name="statusBar" />
+    <item type="id" name="preference_widget_custom_temperament" />
+    <item type="id" name="textName" />
+    <item type="id" name="editName" />
+    <item type="id" name="textPasswd" />
+    <item type="id" name="editPasswd" />
+    <item type="id" name="buttonSignIn" />
+</resources>

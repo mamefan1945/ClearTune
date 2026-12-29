@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:key="rootPreferenceScreen"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:title="Email Support" android:key="support_email" />
+    <Preference android:title="Website" android:key="website" />
+</PreferenceScreen>

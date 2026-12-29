@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <PreferenceCategory android:title="English">
+        <Preference android:key="0" />
+        <Preference android:key="1" />
+        <Preference android:key="2" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Solfège">
+        <Preference android:key="3" />
+        <Preference android:key="4" />
+        <Preference android:key="5" />
+        <Preference android:key="6" />
+        <Preference android:key="7" />
+        <Preference android:key="8" />
+    </PreferenceCategory>
+    <PreferenceCategory android:title="Northern European">
+        <Preference android:key="9" />
+        <Preference android:key="10" />
+    </PreferenceCategory>
+</PreferenceScreen>
